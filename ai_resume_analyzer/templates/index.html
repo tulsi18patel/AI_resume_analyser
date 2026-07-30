@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer & Career Advisory System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080b14;
+            --card-bg: rgba(19, 27, 46, 0.75);
+            --accent-blue: #4f46e5;
+            --accent-purple: #7c3aed;
+            --accent-glow: #a855f7;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        .navbar-custom {
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-pills .nav-link {
+            color: var(--text-muted);
+            border-radius: 30px;
+            padding: 8px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(168, 85, 247, 0.3);
+        }
+
+        /* ANIMATED UPLOAD BOX */
+        .drop-zone {
+            border: 2px dashed rgba(124, 58, 237, 0.4);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(124, 58, 237, 0.02);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--accent-glow);
+            background: rgba(124, 58, 237, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(124, 58, 237, 0.2);
+        }
+
+        .drop-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .drop-zone:hover .drop-icon {
+            transform: scale(1.15) translateY(-5px);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(124, 58, 237, 0.5);
+            color: white;
+        }
+
+        .score-circle {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-glow) calc(var(--score) * 1%), rgba(255,255,255,0.05) 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 94px;
+            height: 94px;
+            border-radius: 50%;
+            background-color: #0e1526;
+        }
+
+        .score-text {
+            position: relative;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+
+        .skill-badge {
+            background: rgba(79, 70, 229, 0.18);
+            border: 1px solid rgba(79, 70, 229, 0.4);
+            color: #a5b4fc;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            margin: 4px;
+            display: inline-block;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .rec-skill-badge {
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            color: #fde047;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            margin: 4px;
+            display: inline-block;
+        }
+
+        .alert-custom-danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            border-radius: 12px;
+            display: none;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .contact-box {
+            background: rgba(124, 58, 237, 0.06);
+            border: 1px solid rgba(124, 58, 237, 0.25);
+            border-radius: 14px;
+            padding: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-box:hover {
+            border-color: var(--accent-glow);
+            background: rgba(124, 58, 237, 0.12);
+        }
+
+        .resume-frame {
+            width: 100%;
+            height: 520px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            background: #111;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-custom sticky-top mb-4">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="navbar-brand text-white fw-bold"><i class="fa-solid fa-brain text-primary me-2"></i>AI Resume Analyzer</span>
+            <ul class="nav nav-pills">
+                <li class="nav-item">
+                    <button class="nav-link active" id="user-tab" onclick="switchPortal('user')"><i class="fa-solid fa-user me-2"></i>User Section</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="admin-tab" onclick="switchPortal('admin')"><i class="fa-solid fa-shield-halved me-2"></i>Admin Section</button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- USER SECTION -->
+        <div id="userPortal">
+            <div class="text-center my-4">
+                <h1 class="fw-bold display-6">AI Resume Analyzer & Career Advisory</h1>
+                <p class="text-muted">Upload authentic PDF or DOCX Resumes for AI validation, scoring, and career roadmaps.</p>
+            </div>
+
+            <div class="glass-card col-lg-8 mx-auto">
+                <form id="resumeForm">
+                    <div class="drop-zone" onclick="document.getElementById('fileInput').click()">
+                        <i class="fa-solid fa-cloud-arrow-up fa-3x text-primary mb-3 drop-icon"></i>
+                        <h5 class="fw-semibold">Click to upload or drag & drop</h5>
+                        <p class="text-muted small mb-0">Strict Validation Active: Only genuine Resume / CV files accepted</p>
+                        <span id="selectedFileName" class="badge bg-primary mt-3 d-none"></span>
+                    </div>
+                    <input type="file" id="fileInput" name="resume" accept=".pdf, .docx" class="d-none" onchange="handleFileChange()">
+                    
+                    <button type="submit" class="btn btn-gradient w-100 mt-4" id="analyzeBtn">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Analyze Resume
+                    </button>
+                </form>
+
+                <div class="alert alert-custom-danger mt-3 p-3" id="errorBox">
+                    <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i><span id="errorText"></span>
+                </div>
+            </div>
+
+            <!-- RESULT DISPLAY SECTION -->
+            <div id="resultSection" style="display: none;">
+                
+                <!-- CANDIDATE PROFILE BOX -->
+                <div class="glass-card">
+                    <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-id-card me-2"></i>Extracted Candidate Profile</h5>
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-2">
+                            <div class="contact-box">
+                                <small class="text-muted d-block mb-1"><i class="fa-solid fa-user me-1"></i>Name</small>
+                                <strong id="candName" class="fs-5 text-white">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="contact-box">
+                                <small class="text-muted d-block mb-1"><i class="fa-solid fa-envelope me-1"></i>Email ID</small>
+                                <strong id="candEmail" class="fs-6 text-info">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="contact-box">
+                                <small class="text-muted d-block mb-1"><i class="fa-solid fa-phone me-1"></i>Mobile Number</small>
+                                <strong id="candPhone" class="fs-6 text-success">-</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PREVIEW & INSIGHTS ROW -->
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="glass-card">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-file-pdf text-danger me-2"></i>Uploaded Resume Preview</h5>
+                            <div id="resumeViewer"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="glass-card">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie text-success me-2"></i>Resume Score & Insights</h5>
+                            <div class="d-flex align-items-center gap-4">
+                                <div class="score-circle" id="scoreCircle" style="--score: 0;">
+                                    <span class="score-text" id="scoreValue">0%</span>
+                                </div>
+                                <div>
+                                    <p class="mb-2"><span class="badge bg-info text-dark fs-6"><i class="fa-solid fa-file-lines me-1"></i>Pages Counted: <span id="resPageCount">0</span></span></p>
+                                    <div id="feedbackList" class="small text-muted"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-bullseye text-warning me-2"></i>Top Matched Job Role</h5>
+                            <h3 class="text-primary fw-bold" id="targetRoleTitle">-</h3>
+                            <p class="text-muted small">Match Score: <span id="matchPercentage" class="text-success fw-bold">0%</span></p>
+                            <h6 class="mt-3 fw-semibold">Extracted Skills:</h6>
+                            <div id="extractedSkillsBadges"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOP 3 ROLES -->
+                <div class="glass-card">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-list-check text-info me-2"></i>Top Recommended Roles</h5>
+                    <div id="topRolesContainer" class="row"></div>
+                </div>
+
+                <!-- RECOMMENDATIONS & TIPS -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="glass-card">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-briefcase text-primary me-2"></i>Career Recommendations</h5>
+                            <ul id="careerRecsList" class="list-unstyled mb-0"></ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-pen-to-square text-info me-2"></i>Resume Writing Tips</h5>
+                            <ul id="writingTipsList" class="list-unstyled mb-0"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKILLS & ROADMAP -->
+                <div class="glass-card">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Missing Skills & Roadmap</h5>
+                    <div class="mb-3">
+                        <p class="text-muted small mb-1">Recommended Skill Enhancements:</p>
+                        <div id="recommendedSkillsBadges"></div>
+                    </div>
+                    <div id="roadmapContainer" class="mt-3"></div>
+                </div>
+
+                <!-- COURSES & VIDEOS -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="glass-card">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-graduation-cap text-success me-2"></i>Courses Recommendations</h5>
+                            <div id="coursesList" class="list-group list-group-flush"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card">
+                            <h5 class="fw-bold mb-3"><i class="fa-brands fa-youtube text-danger me-2"></i>YouTube Tutorials</h5>
+                            <div id="videosList" class="list-group list-group-flush"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ADMIN SECTION -->
+        <div id="adminPortal" style="display: none;">
+            <div id="adminAuthSection" class="col-md-5 mx-auto glass-card my-5 text-center">
+                <i class="fa-solid fa-lock fa-3x text-primary mb-3"></i>
+                <h4 class="fw-bold mb-3">Admin Portal Login</h4>
+                <input type="password" id="adminPassword" class="form-control mb-3 text-center" placeholder="Password: admin123">
+                <button class="btn btn-gradient w-100" onclick="loginAdmin()">Login to Admin Portal</button>
+                <div class="text-danger small mt-2" id="adminAuthError" style="display:none;">Incorrect Password!</div>
+            </div>
+
+            <div id="adminDashboard" style="display: none;">
+                <h2 class="fw-bold mb-4"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Admin Audit Logs</h2>
+                <div class="glass-card">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Filename</th>
+                                    <th>Target Role</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function handleFileChange() {
+            const fileInput = document.getElementById('fileInput');
+            const badge = document.getElementById('selectedFileName');
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorBox').style.display = 'none';
+
+            if (fileInput.files.length > 0) {
+                badge.innerText = "Selected File: " + fileInput.files[0].name;
+                badge.classList.remove('d-none');
+            }
+        }
+
+        function switchPortal(portal) {
+            document.getElementById('user-tab').classList.toggle('active', portal === 'user');
+            document.getElementById('admin-tab').classList.toggle('active', portal === 'admin');
+            document.getElementById('userPortal').style.display = portal === 'user' ? 'block' : 'none';
+            document.getElementById('adminPortal').style.display = portal === 'admin' ? 'block' : 'none';
+            
+            if (portal === 'admin' && document.getElementById('adminDashboard').style.display === 'block') {
+                loadAdminData();
+            }
+        }
+
+        document.getElementById('resumeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('fileInput');
+            const errorBox = document.getElementById('errorBox');
+            const errorText = document.getElementById('errorText');
+            const resultSection = document.getElementById('resultSection');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+
+            errorBox.style.display = 'none';
+            resultSection.style.display = 'none';
+
+            if (!fileInput.files.length) {
+                errorText.innerText = "Please select a PDF or DOCX file first!";
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('resume', fileInput.files[0]);
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Validating & Analyzing Resume...';
+
+            try {
+                const res = await fetch('/analyze', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.error || "Failed to process document.");
+                }
+
+                // Extracted Profile
+                const contact = data.contact_info || {};
+                document.getElementById('candName').innerText = contact.name || 'Not Found';
+                document.getElementById('candEmail').innerText = contact.email || 'Not Found';
+                document.getElementById('candPhone').innerText = contact.phone || 'Not Found';
+
+                // Preview Frame
+                const viewer = document.getElementById('resumeViewer');
+                if (data.file_type === 'pdf' && data.file_url) {
+                    viewer.innerHTML = `<iframe src="${data.file_url}" class="resume-frame"></iframe>`;
+                } else if (data.file_url) {
+                    viewer.innerHTML = `
+                        <div class="p-4 text-center border border-secondary rounded">
+                            <i class="fa-solid fa-file-word fa-4x text-primary mb-3"></i>
+                            <p class="mb-2">DOCX Document: <strong>${data.filename}</strong></p>
+                            <a href="${data.file_url}" class="btn btn-sm btn-outline-light" download>Download File</a>
+                        </div>`;
+                }
+
+                // Scores & Insights
+                document.getElementById('scoreCircle').style.setProperty('--score', data.resume_score || 0);
+                document.getElementById('scoreValue').innerText = (data.resume_score || 0) + '%';
+                document.getElementById('resPageCount').innerText = data.page_count || 1;
+                document.getElementById('feedbackList').innerHTML = (data.score_feedback || []).map(f => `<p class="mb-1"><i class="fa-solid fa-check text-success me-1"></i>${f}</p>`).join('');
+
+                // Roles & Skills
+                document.getElementById('targetRoleTitle').innerText = data.top_role.job_role;
+                document.getElementById('matchPercentage').innerText = data.top_role.score + '%';
+                
+                const skills = data.extracted_skills || [];
+                document.getElementById('extractedSkillsBadges').innerHTML = skills.length > 0 
+                    ? skills.map(s => `<span class="skill-badge">${s}</span>`).join('') 
+                    : '<span class="text-muted small">No technical skills detected</span>';
+
+                // Top Roles
+                document.getElementById('topRolesContainer').innerHTML = (data.job_matches || []).map(m => `
+                    <div class="col-md-4 mb-2">
+                        <div class="p-3 rounded border border-secondary" style="background: rgba(255,255,255,0.02);">
+                            <h6 class="fw-bold mb-1 text-primary">${m.job_role}</h6>
+                            <span class="badge bg-success">${m.score}% Match</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Recommendations & Tips
+                document.getElementById('careerRecsList').innerHTML = (data.career_recommendations || []).map(c => `<li class="mb-2"><i class="fa-solid fa-angle-right me-2 text-primary"></i>${c}</li>`).join('');
+                document.getElementById('writingTipsList').innerHTML = (data.writing_tips || []).map(t => `<li class="mb-2"><i class="fa-solid fa-lightbulb me-2 text-warning"></i>${t}</li>`).join('');
+
+                // Skills & Roadmap
+                document.getElementById('recommendedSkillsBadges').innerHTML = (data.recommended_skills || []).map(s => `<span class="rec-skill-badge">${s}</span>`).join('');
+                document.getElementById('roadmapContainer').innerHTML = (data.roadmap || []).map(r => `
+                    <div class="mb-2 p-2 rounded" style="background: rgba(255,255,255,0.03);">
+                        <strong class="text-info">${r.phase}: ${r.topic}</strong> - <span class="text-muted small">${r.task}</span>
+                    </div>
+                `).join('');
+
+                // Courses & Youtube
+                document.getElementById('coursesList').innerHTML = (data.courses || []).map(c => `
+                    <a href="${c.url}" target="_blank" class="list-group-item list-group-item-action bg-transparent text-white border-secondary">
+                        <i class="fa-solid fa-link me-2 text-primary"></i><strong>${c.name}</strong> <small class="text-muted">(${c.platform})</small>
+                    </a>
+                `).join('');
+
+                document.getElementById('videosList').innerHTML = (data.youtube_videos || []).map(v => `
+                    <a href="${v.url}" target="_blank" class="list-group-item list-group-item-action bg-transparent text-white border-secondary">
+                        <i class="fa-brands fa-youtube me-2 text-danger"></i>${v.title}
+                    </a>
+                `).join('');
+
+                resultSection.style.display = 'block';
+
+            } catch (err) {
+                errorText.innerText = err.message;
+                errorBox.style.display = 'block';
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-2"></i>Analyze Resume';
+            }
+        });
+
+        async function loginAdmin() {
+            const pwd = document.getElementById('adminPassword').value;
+            if (pwd === "admin123") {
+                document.getElementById('adminAuthSection').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                await loadAdminData();
+            } else {
+                document.getElementById('adminAuthError').style.display = 'block';
+            }
+        }
+
+        async function loadAdminData() {
+            try {
+                const res = await fetch('/admin/data');
+                const data = await res.json();
+
+                const tbody = document.getElementById('logsTableBody');
+                if (data.logs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">No audit logs recorded yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.logs.map(l => `
+                    <tr>
+                        <td class="small text-muted">${l.timestamp}</td>
+                        <td><strong>${l.filename}</strong></td>
+                        <td>${l.target_role}</td>
+                        <td><span class="badge bg-secondary">${l.resume_score}%</span></td>
+                        <td><span class="badge ${l.status === 'Accepted' ? 'bg-success' : 'bg-danger'}">${l.status}</span></td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error("Admin Log Fetch Error:", err);
+            }
+        }
+    </script>
+</body>
+</html>
